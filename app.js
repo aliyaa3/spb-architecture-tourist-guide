@@ -130,6 +130,7 @@ maxFoodStops = 3;
  targetMinutes,
  speedKmh,
  paceLabel,
+ guideStyle,
  wantsFood,
  maxFoodStops,
  matchedTags: Array.from(matchedTags),
@@ -461,3 +462,46 @@ document.querySelectorAll('.chip').forEach(chip => {
 });
 // Старт приложения
 loadPlaces();
+
+
+// 8. Зимняя анимация снежинок
+function initSnowflakes() {
+    const snowContainer = document.createElement('div');
+    snowContainer.className = 'snow-container';
+    document.body.appendChild(snowContainer);
+
+    const symbols = ['❄', '❅', '❆', '•'];
+    const count = 35;
+
+    for (let i = 0; i < count; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+
+        const size = Math.random() * 12 + 10; // от 10px до 22px
+        const left = Math.random() * 100; // позиция по ширине экрана
+        const fallDuration = Math.random() * 8 + 7; // скорость падения 7–15 сек
+        const swayDuration = Math.random() * 3 + 3; // покачивание 3–6 сек
+        const delay = Math.random() * -15; // старт вразнобой сразу при загрузке
+
+        flake.style.left = `${left}vw`;
+        flake.style.fontSize = `${size}px`;
+        flake.style.opacity = (Math.random() * 0.5 + 0.4).toFixed(2);
+        flake.style.animationDuration = `${fallDuration}s, ${swayDuration}s`;
+        flake.style.animationDelay = `${delay}s, ${delay}s`;
+
+        snowContainer.appendChild(flake);
+    }
+
+    const toggleBtn = document.getElementById('snow-toggle');
+    if (toggleBtn) {
+        let isSnowing = true;
+        toggleBtn.addEventListener('click', () => {
+            isSnowing = !isSnowing;
+            snowContainer.style.display = isSnowing ? 'block' : 'none';
+            toggleBtn.classList.toggle('off', !isSnowing);
+        });
+    }
+}
+
+initSnowflakes();
