@@ -1,9 +1,9 @@
 // 1. Инициализация карты Центрального района СПб
 const map = L.map('map').setView([59.9365, 30.3350], 14);
-// Подключаем стабильную светлую карту CartoDB Positron (адрес собран по частям)
-const tileUrl = 'https://' + 'a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png';
-L.tileLayer(tileUrl, {
- attribution: '&copy; OpenStreetMap &copy; CARTO',
+// Подключаем бесплатный слой OpenStreetMap без API-ключей
+const osmUrl = 'https://' + '{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+L.tileLayer(osmUrl, {
+ attribution: '&copy; OpenStreetMap contributors',
  maxZoom: 19
 }).addTo(map);
 let allPlaces = [];
@@ -39,8 +39,7 @@ function createPopupHtml(place, stepNumber = null) {
  const titlePrefix = stepNumber ? `Остановка №${stepNumber}: ` : `${place.id}. `;
  return `
  <div class="popup-title">${titlePrefix}${place.name}</div>
- <div class="popup-address">${place.address} • ~${place.visit_minutes} мин. • <i>$
-{place.atmosphere}</i></div>
+ <div class="popup-address">${place.address} • ~${place.visit_minutes} мин. • <i>${place.atmosphere}</i></div>
  <div class="popup-tags">${tagsHtml}</div>
  <div class="popup-facts">${place.facts}</div>
  `;
@@ -70,33 +69,39 @@ function parseUserQuery(query) {
  // Определение темпа ходьбы (км/ч)
  let speedKmh = 4.5;
  let paceLabel = 'средний';
- if (q.includes('спокойн') || q.includes('медлен') || q.includes('не спеша') || q.includes('размерен'))
-{
+ if (q.includes('спокойн') || q.includes('медлен') || q.includes('не спеша') || q.includes('размерен')) {
  speedKmh = 3.5;
  paceLabel = 'спокойный';
  } else if (q.includes('быстр') || q.includes('бодр') || q.includes('активн')) {
  speedKmh = 5.5;
  paceLabel = 'бодрый';
  }
+ // Определение запроса на еду/кафе и лимита заведений
+ const foodWords = ['кофе', 'кафе', 'ресторан', 'поест', 'перекус', 'пышк', 'десерт', 'вкусн', 'бар',
+'обед', 'завтрак', 'ужин'];
+ const wantsFood = foodWords.some(w => q.includes(w));
+ let maxFoodStops = 0;
+ if (wantsFood) {
+ if (q.includes('несколько кафе') || q.includes('гастро') || q.includes('барный') || q.includes('два раза')) {
+maxFoodStops = 3;
+ } else {
+ maxFoodStops = 1; // По умолчанию добавляем ровно одно заведение
+ }
+ }
  // Словарь тематических соответствий
  const intentDictionary = [
- { words: ['модерн', 'витраж', 'северн'], tags: ['модерн'], weight: 5 },
- { words: ['конструктив', 'авангард', 'советск', 'коммун'], tags: ['конструктивизм'], weight: 5 },
- { words: ['двор', 'колодц', 'подворот', 'скрыт'], tags: ['дворы'], weight: 5 },
- { words: ['парадн', 'лестниц', 'камин', 'ромашк', 'ротонд'], tags: ['парадные'], weight: 5 },
+ { words: ['модерн', 'витраж', 'северн'], tags: ['модерн'], weight: 6 },
+ { words: ['конструктив', 'авангард', 'советск', 'коммун'], tags: ['конструктивизм'], weight: 6 },
+ { words: ['двор', 'колодц', 'подворот', 'скрыт'], tags: ['дворы'], weight: 6 },
+ { words: ['парадн', 'лестниц', 'камин', 'ромашк', 'ротонд'], tags: ['парадные'], weight: 6 },
  { words: ['истор', 'дворц', 'цар', 'импер', 'собор'], tags: ['история'], weight: 4 },
- { words: ['литератур', 'пушкин', 'бродск', 'ахматов', 'книг', 'поэт', 'писател'], tags:
-['литература'], weight: 5 },
- { words: ['стрит', 'мозаик', 'арт', 'современ'], tags: ['стрит-арт'], weight: 5 },
- { words: ['набережн', 'нев', 'фонтанк', 'мойк', 'канал', 'мост', 'вод'], tags: ['набережные'],
-weight: 4 },
- { words: ['панорам', 'вид', 'смотров', 'высот'], tags: ['панорамы'], weight: 4 },
- { words: ['символ', 'главн', 'классик', 'турист', 'известн', 'достопримечательност'], tags:
-['символ спб'], weight: 4 },
+ { words: ['литератур', 'пушкин', 'бродск', 'ахматов', 'книг', 'поэт', 'писател'], tags:['литература'], weight: 6 },
+ { words: ['стрит', 'мозаик', 'арт', 'современ'], tags: ['стрит-арт'], weight: 6 },
+ { words: ['набережн', 'нев', 'фонтанк', 'мойк', 'канал', 'мост', 'вод'], tags: ['набережные'],weight: 5 },
+ { words: ['панорам', 'вид', 'смотров', 'высот'], tags: ['панорамы'], weight: 5 },
+ { words: ['символ', 'главн', 'классик', 'турист', 'известн', 'достопримечательност', 'популярн'],tags: ['символ спб'], weight: 5 },
  { words: ['фото', 'красив', 'инстаграм', 'кадр'], tags: ['хорошие фото'], weight: 3 },
- { words: ['архитектур', 'здан', 'дом', 'стил'], tags: ['архитектура'], weight: 3 },
- { words: ['кофе', 'кафе', 'ресторан', 'поест', 'перекус', 'пышк', 'десерт', 'вкусн', 'бар'],
-atmosphere: 'вкусно', weight: 6 },
+ { words: ['архитектур', 'здан', 'дом', 'стил'], tags: ['архитектура'], weight: 4 },
  { words: ['тих', 'уют', 'без толп', 'уедин'], atmosphere: 'тихо', weight: 4 },
  { words: ['андеграунд', 'неформал', 'мистик', 'рок'], atmosphere: 'андеграунд', weight: 5 },
  { words: ['парадн', 'роскош', 'торжествен'], atmosphere: 'парадно', weight: 4 }
@@ -114,6 +119,8 @@ atmosphere: 'вкусно', weight: 6 },
  targetMinutes,
  speedKmh,
  paceLabel,
+ wantsFood,
+ maxFoodStops,
  matchedTags: Array.from(matchedTags),
  matchedAtmospheres: Array.from(matchedAtmospheres)
  };
@@ -129,7 +136,18 @@ function getDistanceKm(lat1, lon1, lat2, lon2) {
  Math.sin(dLon / 2) * Math.sin(dLon / 2);
  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
-// 4. Алгоритм отбора и оптимизации маршрута под бюджет времени
+// Проверка, является ли объект кафе/рестораном/баром
+function isFoodPlace(place) {
+ const lowerName = place.name.toLowerCase();
+ return place.atmosphere === 'вкусно' ||
+ lowerName.includes('кафе') ||
+ lowerName.includes('ресторан') ||
+ lowerName.includes('кофейня') ||
+ lowerName.includes('бар ') ||
+ lowerName.includes('пышечная');
+}
+
+// 4. Алгоритм отбора и оптимизации маршрута без зигзагов и превышения времени
 function buildOptimalRoute(parsed) {
  const scoredPlaces = allPlaces.map(place => {
  let score = 0;
@@ -137,54 +155,67 @@ function buildOptimalRoute(parsed) {
  if (parsed.matchedTags.includes(tag)) score += 5;
  });
  if (parsed.matchedAtmospheres.includes(place.atmosphere)) {
- score += 6;
+ score += 5;
  }
  const queryWords = parsed.rawQuery.toLowerCase().split(/\s+/).filter(w => w.length > 4);
  queryWords.forEach(word => {
  const stem = word.slice(0, -1);
- if (place.name.toLowerCase().includes(stem)) score += 8;
+ if (place.name.toLowerCase().includes(stem)) score += 7;
  if (place.facts.toLowerCase().includes(stem)) score += 2;
  });
  if (parsed.matchedTags.length === 0 && parsed.matchedAtmospheres.length === 0) {
- if (place.tags.includes('символ спб') || place.tags.includes('архитектура')) score += 3;
+ if (place.tags.includes('символ спб') || place.tags.includes('архитектура')) score += 4;
  }
- score += Math.random() * 1.5;
- return { ...place, score };
+ // Небольшая случайность для разнообразия при повторных запусках
+ score += Math.random() * 1.2;
+ return { ...place, score, isFood: isFoodPlace(place) };
  });
- scoredPlaces.sort((a, b) => b.score - a.score);
- const candidates = scoredPlaces.slice(0, 15);
- if (candidates.length === 0) return [];
- let startIdx = candidates.findIndex(p => p.visit_minutes <= parsed.targetMinutes * 0.7);
+ // Разделяем обычные объекты и заведения питания
+ const sightCandidates = scoredPlaces
+ .filter(p => !p.isFood)
+ .sort((a, b) => b.score - a.score)
+ .slice(0, 14);
+ const foodCandidates = parsed.wantsFood
+ ? scoredPlaces.filter(p => p.isFood).sort((a, b) => b.score - a.score).slice(0, 6)
+ : [];
+ const pool = [...sightCandidates, ...foodCandidates];
+ if (pool.length === 0) return [];
+ // Выбираем стартовую точку (не кафе, если есть архитектурные объекты, и чтобы влезала по времени)
+ let startIdx = pool.findIndex(p => !p.isFood && p.visit_minutes <= parsed.targetMinutes * 0.6);
  if (startIdx === -1) startIdx = 0;
- const selected = [candidates[startIdx]];
- const remaining = candidates.filter((_, idx) => idx !== startIdx);
+ const selected = [pool[startIdx]];
+ const remaining = pool.filter((_, idx) => idx !== startIdx);
+ let foodCount = selected[0].isFood ? 1 : 0;
  let totalMinutes = selected[0].visit_minutes;
- const walkFactor = 1.3;
- while (remaining.length > 0 && selected.length < 8) {
+ const walkFactor = 1.45; // Реалистичный коэффициент извилистости улиц и мостов
+ // Строго геометрический алгоритм ближайшего соседа (исключает зигзаги)
+ while (remaining.length > 0 && selected.length < 7) {
  const lastPlace = selected[selected.length - 1];
  let bestIdx = -1;
- let bestMetric = Infinity;
+ let minDistance = Infinity;
  for (let i = 0; i < remaining.length; i++) {
  const candidate = remaining[i];
- const distKm = getDistanceKm(lastPlace.lat, lastPlace.lng, candidate.lat, candidate.lng) *
-walkFactor;
- const walkMins = Math.round((distKm / parsed.speedKmh) * 60);
+ // Соблюдаем лимит на количество кафе/ресторанов
+ if (candidate.isFood && foodCount >= parsed.maxFoodStops) {
+ continue;
+ }
+ const distKm = getDistanceKm(lastPlace.lat, lastPlace.lng, candidate.lat, candidate.lng) *walkFactor;
+ const walkMins = Math.max(3, Math.round((distKm / parsed.speedKmh) * 60));
  const projectedTotal = totalMinutes + walkMins + candidate.visit_minutes;
- if (projectedTotal <= parsed.targetMinutes * 1.1) {
- const metric = distKm - (candidate.score * 0.08);
- if (metric < bestMetric) {
- bestMetric = metric;
+ // Оставляем запас 5% до жёсткого лимита времени
+ if (projectedTotal <= parsed.targetMinutes * 0.95) {
+ if (distKm < minDistance) {
+ minDistance = distKm;
  bestIdx = i;
  }
  }
  }
  if (bestIdx === -1) break;
  const nextPlace = remaining.splice(bestIdx, 1)[0];
- const distKm = getDistanceKm(lastPlace.lat, lastPlace.lng, nextPlace.lat, nextPlace.lng) *
-walkFactor;
- const walkMins = Math.max(2, Math.round((distKm / parsed.speedKmh) * 60));
- nextPlace.walkFromPrevKm = distKm;
+ const walkMins = Math.max(3, Math.round((minDistance / parsed.speedKmh) * 60));
+ nextPlace.walkFromPrevKm = minDistance;
  nextPlace.walkFromPrevMins = walkMins;
+ if (nextPlace.isFood) foodCount++;
  totalMinutes += walkMins + nextPlace.visit_minutes;
  selected.push(nextPlace);
  }
@@ -195,8 +226,7 @@ walkFactor;
 async function fetchWalkingGeometry(routePlaces) {
  if (routePlaces.length < 2) return null;
  const coordsString = routePlaces.map(p => `${p.lng},${p.lat}`).join(';');
- const osrmUrl = 'https://' + `router.project-osrm.org/route/v1/foot/${coordsString}?
-overview=full&geometries=geojson`;
+ const osrmUrl = 'https://' + `router.project-osrm.org/route/v1/foot/${coordsString}?overview=full&geometries=geojson`;
  try {
  const response = await fetch(osrmUrl);
  if (!response.ok) throw new Error('OSRM недоступен');
@@ -211,15 +241,15 @@ overview=full&geometries=geojson`;
  }
  return null;
 }
+
 // 6. Генератор связного текста экскурсии с логическими связками
 function generateCohesiveGuideHtml(routePlaces, parsed, realDistanceKm) {
  const totalVisitMins = routePlaces.reduce((sum, p) => sum + p.visit_minutes, 0);
- const totalDistanceKm = realDistanceKm || routePlaces.reduce((sum, p) => sum + (p.walkFromPrevKm ||
-0), 0);
+ const totalDistanceKm = realDistanceKm || routePlaces.reduce((sum, p) => sum + (p.walkFromPrevKm || 0),0);
  const totalWalkMins = Math.round((totalDistanceKm / parsed.speedKmh) * 60);
  const totalTripMins = totalVisitMins + totalWalkMins;
  const themesText = parsed.matchedTags.length > 0
- ? `по темам: ${parsed.matchedTags.map(t => `#${t}`).join(', ')}`
+? `по темам: ${parsed.matchedTags.map(t => `#${t}`).join(', ')}`
  : 'по знаковым архитектурным и средовым точкам Центрального района';
  const connectors = [
  'Отсюда направляемся дальше по кварталам исторического центра.',
@@ -228,6 +258,8 @@ function generateCohesiveGuideHtml(routePlaces, parsed, realDistanceKm) {
  'Двигаемся дальше по маршруту — впереди ещё одна характерная деталь петербургской среды.',
  'Не сбавляя темпа, отправляемся к следующему адресу нашей прогулки.'
  ];
+ const firstStopName = routePlaces[0].name;
+ const lastStopName = routePlaces[routePlaces.length - 1].name;
  let html = `
  <div class="route-summary">
  <div class="route-summary-title">Маршрут построен (${routePlaces.length} остановок)</div>
@@ -237,15 +269,14 @@ function generateCohesiveGuideHtml(routePlaces, parsed, realDistanceKm) {
  </div>
  </div>
  <div class="guide-intro">
- Добро пожаловать на персональную прогулку ${themesText}. Мы стартуем у точки «$
-{routePlaces[0].name}» и пройдём логичным пешим маршрутом без лишних кругов.
+ Добро пожаловать на персональную прогулку ${themesText}. Мы стартуем у точки «${firstStopName}» и пройдём логичным пешим маршрутом без лишних кругов.
  </div>
  `;
  routePlaces.forEach((place, index) => {
  if (index > 0) {
  const stepMins = place.walkFromPrevMins || 5;
  const stepMeters = Math.round((place.walkFromPrevKm || 0.4) * 1000);
- const phrase = place.atmosphere === 'вкусно'
+ const phrase = place.isFood
  ? 'Самое время сделать паузу, перевести дух и заглянуть в атмосферное заведение.'
  : connectors[(index - 1) % connectors.length];
  html += `
@@ -260,17 +291,15 @@ function generateCohesiveGuideHtml(routePlaces, parsed, realDistanceKm) {
  <span class="stop-number">${index + 1}</span>
  <span class="stop-title">${place.name}</span>
  </div>
- <div class="stop-meta">${place.address} • осмотр ~${place.visit_minutes} мин. • $
-{place.atmosphere}</div>
+ <div class="stop-meta">${place.address} • осмотр ~${place.visit_minutes} мин. • $ {place.atmosphere}</div>
  <div class="stop-text">${place.facts}</div>
  </div>
  `;
  });
  html += `
  <div class="guide-outro">
- Наша прогулка завершается у объекта «${routePlaces[routePlaces.length - 1].name}». Общее время
-пути и осмотра составило около ${totalTripMins} минут. Вы можете изменить запрос выше, чтобы исследовать
-другие уголки района!
+ Наша прогулка завершается у объекта «${lastStopName}». Общее время пути и осмотра составило около
+${totalTripMins} минут. Вы можете изменить запрос выше, чтобы исследовать другие уголки района!
  </div>
  `;
  return html;
@@ -287,12 +316,25 @@ document.getElementById('generate-btn').addEventListener('click', async () => {
  btn.disabled = true;
  btn.textContent = 'Строим маршрут...';
  const parsed = parseUserQuery(query);
- const routePlaces = buildOptimalRoute(parsed);
+ let routePlaces = buildOptimalRoute(parsed);
  if (routePlaces.length === 0) {
- document.getElementById('route-output').innerHTML = 'Не удалось подобрать точки под запрос.Попробуйте изменить формулировку.';
+ document.getElementById('route-output').innerHTML = '<div class="placeholder-text">Не удалось подобрать точки под запрос. Попробуйте изменить формулировку.</div>';
  btn.disabled = false;
  btn.textContent = 'Построить маршрут';
  return;
+ }
+ // Получаем реальный трек по улицам от OSRM
+ let osrmResult = await fetchWalkingGeometry(routePlaces);
+ // Контроль жёсткого лимита времени после расчёта реального километража OSRM (+15% допуск по ТЗ)
+ while (osrmResult && routePlaces.length > 2) {
+ const visitMins = routePlaces.reduce((s, p) => s + p.visit_minutes, 0);
+ const walkMins = Math.round((osrmResult.realDistanceKm / parsed.speedKmh) * 60);
+ if (visitMins + walkMins <= parsed.targetMinutes * 1.12) {
+ break;
+ }
+ // Если реальный путь оказался длиннее лимита, убираем последнюю точку и пересчитываем
+ routePlaces.pop();
+ osrmResult = await fetchWalkingGeometry(routePlaces);
  }
  markersLayer.clearLayers();
  routeLayer.clearLayers();
@@ -307,7 +349,7 @@ document.getElementById('generate-btn').addEventListener('click', async () => {
  .bindPopup(createPopupHtml(place, idx + 1), { maxWidth: 280 });
  markersLayer.addLayer(marker);
  });
- const osrmResult = await fetchWalkingGeometry(routePlaces);
+
  const lineCoords = osrmResult ? osrmResult.latLngs : routePlaces.map(p => [p.lat, p.lng]);
  const polyline = L.polyline(lineCoords, {
  color: '#2563eb',
@@ -316,8 +358,7 @@ document.getElementById('generate-btn').addEventListener('click', async () => {
  lineJoin: 'round'
  }).addTo(routeLayer);
  map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
- const guideHtml = generateCohesiveGuideHtml(routePlaces, parsed, osrmResult ?
-osrmResult.realDistanceKm : null);
+ const guideHtml = generateCohesiveGuideHtml(routePlaces, parsed, osrmResult ? osrmResult.realDistanceKm : null);
  document.getElementById('route-output').innerHTML = guideHtml;
  btn.disabled = false;
  btn.textContent = 'Построить маршрут';
@@ -328,8 +369,7 @@ document.getElementById('reset-btn').addEventListener('click', () => {
  map.setView([59.9365, 30.3350], 14);
  document.getElementById('route-output').innerHTML = `
  <div class="placeholder-text">
- На карте отмечены все <b>51 объект</b> базы Центрального района. Нажмите на любую булавку для
-справки или введите запрос выше.
+ На карте отмечены все <b>51 объект</b> базы Центрального района. Нажмите на любую булавку для справки или введите запрос выше.
  </div>
  `;
 });
