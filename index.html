@@ -2,10 +2,47 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Гид по Центральному району</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Архитектурный гид: Центральный район СПб</title>
+    <!-- Подключаем стили карты Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com" />
+    <!-- Подключаем наши стили -->
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Гид по Центральному району</h1>
-    <p>Тестовый запуск сайта на GitHub Pages прошёл успешно.</p>
+    <div class="app-container">
+        <!-- Левая панель управления и текста -->
+        <aside class="sidebar">
+            <header class="sidebar-header">
+                <h1>Гид по центру СПб</h1>
+                <p>Персональные пешие маршруты по архитектуре и городской среде</p>
+            </header>
+
+            <div class="controls">
+                <label for="user-prompt">Что вам интересно и сколько есть времени?</label>
+                <textarea id="user-prompt" rows="3" placeholder="Например: Хочу погулять 1,5 часа в спокойном темпе, посмотреть модерн, дворы-колодцы и выпить кофе"></textarea>
+                
+                <div class="button-group">
+                    <button id="generate-btn" class="primary-btn">Построить маршрут</button>
+                    <button id="reset-btn" class="secondary-btn">Показать все точки</button>
+                </div>
+            </div>
+
+            <!-- Сюда позже будет выводиться текст экскурсии от ИИ -->
+            <div id="route-output" class="route-output">
+                <div class="placeholder-text">
+                    На карте отмечены все <b>51 объект</b> нашей базы. Кликните на любую точку, чтобы посмотреть описание, или введите запрос выше.
+                </div>
+            </div>
+        </aside>
+
+        <!-- Правая часть с картой -->
+        <main id="map"></main>
+    </div>
+
+    <!-- Подключаем скрипт карты Leaflet -->
+    <script src="https://unpkg.com"></script>
+    <!-- Подключаем нашу логику -->
+    <script src="app.js"></script>
 </body>
 </html>
