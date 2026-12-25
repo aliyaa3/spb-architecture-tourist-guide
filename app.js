@@ -226,7 +226,7 @@ function buildOptimalRoute(parsed) {
 async function fetchWalkingGeometry(routePlaces) {
  if (routePlaces.length < 2) return null;
  const coordsString = routePlaces.map(p => `${p.lng},${p.lat}`).join(';');
- const osrmUrl = 'https://' + `router.project-osrm.org/route/v1/foot/${coordsString}?overview=full&geometries=geojson`;
+ const osrmUrl = 'https://' + `routing.openstreetmap.de/routed-foot/route/v1/foot/${coordsString}?overview=full&geometries=geojson`;
  try {
  const response = await fetch(osrmUrl);
  if (!response.ok) throw new Error('OSRM недоступен');
