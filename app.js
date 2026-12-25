@@ -76,6 +76,17 @@ function parseUserQuery(query) {
  speedKmh = 5.5;
  paceLabel = 'бодрый';
  }
+// Определение стиля речи гида (переключатель или ключевые слова в тексте)
+const styleSelect = document.getElementById('guide-style');
+let guideStyle = styleSelect ? styleSelect.value : 'friendly';
+if (q.includes('академич') || q.includes('научн') || q.includes('строг') || q.includes('лекц')) {
+    guideStyle = 'academic';
+} else if (q.includes('мрачн') || q.includes('мистик') || q.includes('готич') || q.includes('достоевск')) {
+    guideStyle = 'gloomy';
+} else if (q.includes('урбанист') || q.includes('городск') || q.includes('средов')) {
+    guideStyle = 'urban';
+}
+
  // Определение запроса на еду/кафе и лимита заведений
  const foodWords = ['кофе', 'кафе', 'ресторан', 'поест', 'перекус', 'пышк', 'десерт', 'вкусн', 'бар',
 'обед', 'завтрак', 'ужин'];
@@ -146,6 +157,22 @@ function isFoodPlace(place) {
  lowerName.includes('бар ') ||
  lowerName.includes('пышечная');
 }
+
+// Определение направления движения по сторонам света (азимут)
+function getCardinalDirection(lat1, lon1, lat2, lon2) {
+    const dLat = lat2 - lat1;
+    const dLon = (lon2 - lon1) * Math.cos(lat1 * Math.PI / 180);
+    const angle = Math.atan2(dLon, dLat) * 180 / Math.PI;
+    if (angle >= -22.5 && angle < 22.5) return 'на север';
+    if (angle >= 22.5 && angle < 67.5) return 'на северо-восток';
+    if (angle >= 67.5 && angle < 112.5) return 'на восток';
+    if (angle >= 112.5 && angle < 157.5) return 'на юго-восток';
+    if (angle >= 157.5 || angle < -157.5) return 'на юг';
+    if (angle >= -157.5 && angle < -112.5) return 'на юго-запад';
+    if (angle >= -112.5 && angle < -67.5) return 'на запад';
+    return 'на северо-запад';
+}
+
 
 // 4. Алгоритм отбора и оптимизации маршрута без зигзагов и превышения времени
 function buildOptimalRoute(parsed) {
@@ -242,68 +269,120 @@ async function fetchWalkingGeometry(routePlaces) {
  return null;
 }
 
-// 6. Генератор связного текста экскурсии с логическими связками
+// 6. Стилистический генератор связного текста экскурсии (без выдумывания фактов)
 function generateCohesiveGuideHtml(routePlaces, parsed, realDistanceKm) {
- const totalVisitMins = routePlaces.reduce((sum, p) => sum + p.visit_minutes, 0);
- const totalDistanceKm = realDistanceKm || routePlaces.reduce((sum, p) => sum + (p.walkFromPrevKm || 0),0);
- const totalWalkMins = Math.round((totalDistanceKm / parsed.speedKmh) * 60);
- const totalTripMins = totalVisitMins + totalWalkMins;
- const themesText = parsed.matchedTags.length > 0
-? `по темам: ${parsed.matchedTags.map(t => `#${t}`).join(', ')}`
- : 'по знаковым архитектурным и средовым точкам Центрального района';
- const connectors = [
- 'Отсюда направляемся дальше по кварталам исторического центра.',
- 'Продолжаем прогулку: следующая точка раскроет район с нового ракурса.',
- 'Переходим к следующей остановке, обращая внимание на смену архитектурного ритма.',
- 'Двигаемся дальше по маршруту — впереди ещё одна характерная деталь петербургской среды.',
- 'Не сбавляя темпа, отправляемся к следующему адресу нашей прогулки.'
- ];
- const firstStopName = routePlaces[0].name;
- const lastStopName = routePlaces[routePlaces.length - 1].name;
- let html = `
- <div class="route-summary">
- <div class="route-summary-title">Маршрут построен (${routePlaces.length} остановок)</div>
- <div class="route-metrics">
- <span>⏱ ~${totalTripMins} мин. (лимит: ${parsed.targetMinutes} мин.)</span>
- <span> ${totalDistanceKm.toFixed(1)} км (${parsed.paceLabel} темп)</span>
- </div>
- </div>
- <div class="guide-intro">
- Добро пожаловать на персональную прогулку ${themesText}. Мы стартуем у точки «${firstStopName}» и пройдём логичным пешим маршрутом без лишних кругов.
- </div>
- `;
- routePlaces.forEach((place, index) => {
- if (index > 0) {
- const stepMins = place.walkFromPrevMins || 5;
- const stepMeters = Math.round((place.walkFromPrevKm || 0.4) * 1000);
- const phrase = place.isFood
- ? 'Самое время сделать паузу, перевести дух и заглянуть в атмосферное заведение.'
- : connectors[(index - 1) % connectors.length];
- html += `
- <div class="transition-step">
- <span>↓ <b>Переход:</b> ~${stepMeters} м (${stepMins} мин. пешком). ${phrase}</span>
- </div>
- `;
- }
- html += `
- <div class="stop-card">
- <div class="stop-header">
- <span class="stop-number">${index + 1}</span>
- <span class="stop-title">${place.name}</span>
- </div>
- <div class="stop-meta">${place.address} • осмотр ~${place.visit_minutes} мин. • $ {place.atmosphere}</div>
- <div class="stop-text">${place.facts}</div>
- </div>
- `;
- });
- html += `
- <div class="guide-outro">
- Наша прогулка завершается у объекта «${lastStopName}». Общее время пути и осмотра составило около
-${totalTripMins} минут. Вы можете изменить запрос выше, чтобы исследовать другие уголки района!
- </div>
- `;
- return html;
+    const totalVisitMins = routePlaces.reduce((sum, p) => sum + p.visit_minutes, 0);
+    const totalDistanceKm = realDistanceKm || routePlaces.reduce((sum, p) => sum + (p.walkFromPrevKm || 0), 0);
+    const totalWalkMins = Math.round((totalDistanceKm / parsed.speedKmh) * 60);
+    const totalTripMins = totalVisitMins + totalWalkMins;
+
+    const themesText = parsed.matchedTags.length > 0
+        ? `по темам: ${parsed.matchedTags.map(t => `#${t}`).join(', ')}`
+        : 'по знаковым архитектурным и средовым объектам Центрального района';
+
+    const firstStop = routePlaces[0];
+    const lastStop = routePlaces[routePlaces.length - 1];
+
+    const styleProfiles = {
+        friendly: {
+            label: 'Дружеский',
+            intro: `Привет! Начинаем нашу авторскую прогулку ${themesText}. Мы стартуем у точки «${firstStop.name}» (${firstStop.address}) и пройдём удобным пешим маршрутом без лишних возвратов.`,
+            foodBridge: (dir) => `Двигаемся ${dir}: самое время сделать уютную паузу, перевести дух и заглянуть в атмосферное заведение.`,
+            bridges: [
+                (dir, prev, next) => `От «${prev.name}» сворачиваем ${dir} и идём вдоль кварталов исторического центра к следующей точке.`,
+                (dir, prev, next) => `Продолжаем прогулку ${dir}: впереди объект «${next.name}», который раскроет район с нового ракурса.`,
+                (dir, prev, next) => `Продвигаемся ${dir}, обращая внимание на смену фасадов, ритм окон и детали петербургской среды.`,
+                (dir, prev, next) => `Не сбавляя темпа, держим курс ${dir} — через несколько минут перед нами откроется «${next.name}».`
+            ],
+            outro: `Наша прогулка завершается у объекта «${lastStop.name}». Весь путь и осмотр заняли около ${totalTripMins} минут. Можете поменять запрос или стиль рассказа выше, чтобы открыть другие маршруты!`
+        },
+        academic: {
+            label: 'Академический',
+            intro: `Представляем тематический краеведческий маршрут ${themesText}. Исследование городской застройки начинается от объекта «${firstStop.name}» (${firstStop.address}) и выстроено по принципу пространственной непрерывности.`,
+            foodBridge: (dir) => `Переход ${dir} предусматривает остановку в исторически или культурно значимом заведении общественного питания для отдыха участников.`,
+            bridges: [
+                (dir, prev, next) => `От памятника «${prev.name}» маршрут следует ${dir}, демонстрируя эволюцию градостроительной среды Центрального района.`,
+                (dir, prev, next) => `Продвигаясь ${dir}, мы переходим к следующему объекту наблюдения — «${next.name}» (${next.address}).`,
+                (dir, prev, next) => `Дальнейшее движение ${dir} позволяет проследить стилистический контраст между соседними историческими участками.`,
+                (dir, prev, next) => `Следуя ${dir} по сетке кварталов, фиксируем переход к объекту «${next.name}».`
+            ],
+            outro: `Маршрут завершён на точке «${lastStop.name}». Расчётная продолжительность полевого осмотра и пешеходных переходов составила ${totalTripMins} минут.`
+        },
+        urban: {
+            label: 'Урбанистический',
+            intro: `Запускаем средовое исследование района ${themesText}. Стартовая точка — «${firstStop.name}». Посмотрим, как устроены пешеходные связи, дворы, фасады и сценарии использования пространства.`,
+            foodBridge: (dir) => `Смещаемся ${dir} в сторону локальной точки притяжения: посмотрим, как гастрономическая функция оживляет первый этаж исторической застройки.`,
+            bridges: [
+                (dir, prev, next) => `От «${prev.name}» двигаемся ${dir}, оценивая проницаемость квартала, ширину тротуаров и масштаб застройки.`,
+                (dir, prev, next) => `Переходим ${dir} к точке «${next.name}» — здесь хорошо видно, как исторический каркас адаптируется под современные городские сценарии.`,
+                (dir, prev, next) => `Держим путь ${dir}: обратите внимание на переход от парадного уличного фронта к камерным внутриквартальным пространствам.`,
+                (dir, prev, next) => `Продолжаем трек ${dir} в направлении объекта «${next.name}», связывающего соседние пешеходные потоки.`
+            ],
+            outro: `Финишная точка трека — «${lastStop.name}». Итоговая дистанция составила ${totalDistanceKm.toFixed(1)} км (${totalTripMins} минут с учётом изучения среды).`
+        },
+        gloomy: {
+            label: 'Петербургский мистический',
+            intro: `Добро пожаловать в тенистый, непарадный и полный загадок Петербург (${themesText}). Наш путь начинается у места «${firstStop.name}», где за строгими фасадами скрываются городские легенды.`,
+            foodBridge: (dir) => `Сворачиваем ${dir} из холодных переулков: пора согреться и перевести дух в месте с собственным петербургским характером.`,
+            bridges: [
+                (dir, prev, next) => `Оставляя позади «${prev.name}», уходим ${dir} вглубь старых кварталов, хранящих память прошлых столетий.`,
+                (dir, prev, next) => `Шагаем ${dir} вдоль каменных стен и подворотен к следующей остановке — «${next.name}».`,
+                (dir, prev, next) => `Наш маршрут тянется ${dir}: здесь особенно остро чувствуется контраст между имперским блеском и скрытой жизнью домов.`,
+                (dir, prev, next) => `Двигаясь ${dir}, приближаемся к адресу ${next.address}, где нас ждёт «${next.name}».`
+            ],
+            outro: `Наше путешествие по петербургским лабиринтам обрывается у точки «${lastStop.name}». Прошло около ${totalTripMins} минут — самое время осмотреться вокруг.`
+        }
+    };
+
+    const profile = styleProfiles[parsed.guideStyle] || styleProfiles.friendly;
+
+    let html = `
+        <div class="route-summary">
+            <div class="route-summary-title">Пеший маршрут построен (${routePlaces.length} остановок)</div>
+            <div class="route-metrics">
+                <span>⏱ ~${totalTripMins} мин. (лимит: ${parsed.targetMinutes} мин.)</span>
+                <span>🚶 ${totalDistanceKm.toFixed(1)} км (${parsed.paceLabel})</span>
+                <span>🎙 ${profile.label} стиль</span>
+            </div>
+        </div>
+        <div class="guide-intro">${profile.intro}</div>
+    `;
+
+    routePlaces.forEach((place, index) => {
+        if (index > 0) {
+            const prevPlace = routePlaces[index - 1];
+            const stepMins = place.walkFromPrevMins || 5;
+            const stepMeters = Math.round((place.walkFromPrevKm || 0.4) * 1000);
+            const direction = getCardinalDirection(prevPlace.lat, prevPlace.lng, place.lat, place.lng);
+
+            const bridgeText = place.isFood
+                ? profile.foodBridge(direction)
+                : profile.bridges[(index - 1) % profile.bridges.length](direction, prevPlace, place);
+
+            html += `
+                <div class="transition-step">
+                    <span>↓ <b>Переход (~${stepMeters} м, ${stepMins} мин. пешком):</b> ${bridgeText}</span>
+                </div>
+            `;
+        }
+
+        html += `
+            <div class="stop-card">
+                <div class="stop-header">
+                    <span class="stop-number">${index + 1}</span>
+                    <span class="stop-title">${place.name}</span>
+                </div>
+                <div class="stop-meta">${place.address} • осмотр ~${place.visit_minutes} мин. • ${place.atmosphere}</div>
+                <div class="stop-text">${place.facts}</div>
+            </div>
+        `;
+    });
+
+    html += `<div class="guide-outro">${profile.outro}</div>`;
+
+    return html;
 }
+
 
 // 7. Обработка нажатия на кнопку «Построить маршрут»
 document.getElementById('generate-btn').addEventListener('click', async () => {

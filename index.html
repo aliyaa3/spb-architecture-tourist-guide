@@ -19,7 +19,15 @@
             <div class="controls">
                 <label for="user-prompt">Опишите желаемую прогулку (тема, время, темп):</label>
                 <textarea id="user-prompt" rows="3" placeholder="Например: Хочу погулять 1,5 часа в спокойном темпе, посмотреть модерн, дворы-колодцы и выпить кофе"></textarea>
-                
+                <div class="style-selector">
+                    <label for="guide-style">Стиль рассказа гида:</label>
+                    <select id="guide-style">
+                        <option value="friendly">Дружеский (живая прогулка)</option>
+                        <option value="academic">Академический (краеведческий)</option>
+                        <option value="urban">Урбанистический (анализ среды)</option>
+                        <option value="gloomy">Петербургский мистический</option>
+                    </select>
+                </div>
                 <!-- Быстрые примеры запросов -->
                 <div class="quick-prompts">
                     <span class="chip" data-text="Модерн и парадные на 1,5 часа в спокойном темпе">Модерн и парадные (1,5 ч)</span>
