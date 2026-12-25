@@ -2,7 +2,7 @@
 const map = L.map('map').setView([59.9365, 30.3350], 14);
 
 // Подключаем стандартную карту OpenStreetMap
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+L.tileLayer('https://cartocdn.com{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>',
     maxZoom: 19
 }).addTo(map);
