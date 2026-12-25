@@ -1,10 +1,9 @@
 // 1. Инициализация карты с центром в районе Невского проспекта
 const map = L.map('map').setView([59.9365, 30.3350], 14);
 
-// Подключаем светлую минималистичную карту OpenStreetMap (CartoDB Positron)
-L.tileLayer('https://{s}about:sanitized{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-    subdomains: 'abcd',
+// Подключаем стандартную карту OpenStreetMap
+L.tileLayer('https://openstreetmap.org{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>',
     maxZoom: 19
 }).addTo(map);
 
@@ -27,7 +26,7 @@ async function loadPlaces() {
         document.getElementById('route-output').innerHTML = `
             <div style="color: #dc2626; background: #fef2f2; padding: 12px; border-radius: 8px;">
                 <b>Ошибка чтения places.json!</b><br>
-                Проверьте, что в файле нет лишних или пропущенных запятых, и что сайт открыт через сервер (GitHub Pages или Live Server).
+                Проверьте, что в файле нет лишних или пропущенных запятых (${error.message}).
             </div>
         `;
     }

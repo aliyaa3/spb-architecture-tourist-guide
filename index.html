@@ -4,17 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Архитектурный гид: Центральный район СПб</title>
-    <!-- Подключаем стили карты Leaflet -->
+    <!-- Полная ссылка на стили карты Leaflet -->
     <link rel="stylesheet" href="https://unpkg.com" />
-    <!-- Подключаем наши стили -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="app-container">
-        <!-- Левая панель управления и текста -->
         <aside class="sidebar">
             <header class="sidebar-header">
-                <h1>Гид по центру СПб</h1>
+                <h1>Гид по центру Северной столице</h1>
                 <p>Персональные пешие маршруты по архитектуре и городской среде</p>
             </header>
 
@@ -28,21 +26,18 @@
                 </div>
             </div>
 
-            <!-- Сюда позже будет выводиться текст экскурсии от ИИ -->
             <div id="route-output" class="route-output">
                 <div class="placeholder-text">
-                    На карте отмечены все <b>51 объект</b> нашей базы. Кликните на любую точку, чтобы посмотреть описание, или введите запрос выше.
+                    На карте отмечены все объекты нашей базы. Кликните на любую точку, чтобы посмотреть описание, или введите запрос выше.
                 </div>
             </div>
         </aside>
 
-        <!-- Правая часть с картой -->
         <main id="map"></main>
     </div>
 
-    <!-- Подключаем скрипт карты Leaflet -->
+    <!-- Полная ссылка на скрипт карты Leaflet -->
     <script src="https://unpkg.com"></script>
-    <!-- Подключаем нашу логику -->
     <script src="app.js"></script>
 </body>
 </html>
