@@ -1,65 +1,344 @@
-// 1. Инициализация карты с центром в районе Невского проспекта
+// 1. Инициализация карты Центрального района СПб
 const map = L.map('map').setView([59.9365, 30.3350], 14);
-
-// Подключаем стандартную карту OpenStreetMap
-L.tileLayer('https://cartocdn.com{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>',
-    maxZoom: 19
+// Подключаем стабильную светлую карту CartoDB Positron (адрес собран по частям)
+const tileUrl = 'https://' + 'a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png';
+L.tileLayer(tileUrl, {
+ attribution: '&copy; OpenStreetMap &copy; CARTO',
+ maxZoom: 19
 }).addTo(map);
-
-// Хранилище всех точек и слой для маркеров
 let allPlaces = [];
 const markersLayer = L.layerGroup().addTo(map);
-
-// 2. Загрузка базы данных places.json
+const routeLayer = L.layerGroup().addTo(map);
+// 2. Загрузка базы объектов places.json
 async function loadPlaces() {
-    try {
-        const response = await fetch('places.json');
-        if (!response.ok) {
-            throw new Error(`Ошибка загрузки файла: ${response.status}`);
-        }
-        allPlaces = await response.json();
-        console.log(`Успешно загружено объектов: ${allPlaces.length}`);
-        renderMarkers(allPlaces);
-    } catch (error) {
-        console.error('Не удалось загрузить places.json:', error);
-        document.getElementById('route-output').innerHTML = `
-            <div style="color: #dc2626; background: #fef2f2; padding: 12px; border-radius: 8px;">
-                <b>Ошибка чтения places.json!</b><br>
-                Проверьте, что в файле нет лишних или пропущенных запятых (${error.message}).
-            </div>
-        `;
-    }
+ try {
+ const response = await fetch('places.json');
+ if (!response.ok) throw new Error(`HTTP ${response.status}`);
+ allPlaces = await response.json();
+ renderAllMarkers(allPlaces);
+ } catch (error) {
+ document.getElementById('route-output').innerHTML = `
+ <div style="color: #dc2626; background: #fef2f2; padding: 12px; border-radius: 8px;">
+ <b>Ошибка чтения places.json:</b> ${error.message}
+ </div>
+ `;
+ }
+}
+// Отрисовка всех 51 точек в режиме обзора
+function renderAllMarkers(placesList) {
+ markersLayer.clearLayers();
+ routeLayer.clearLayers();
+ placesList.forEach(place => {
+ const marker = L.marker([place.lat, place.lng])
+ .bindPopup(createPopupHtml(place), { maxWidth: 280 });
+ markersLayer.addLayer(marker);
+ });
+}
+function createPopupHtml(place, stepNumber = null) {
+ const tagsHtml = place.tags.map(t => `<span class="tag-badge">#${t}</span>`).join('');
+ const titlePrefix = stepNumber ? `Остановка №${stepNumber}: ` : `${place.id}. `;
+ return `
+ <div class="popup-title">${titlePrefix}${place.name}</div>
+ <div class="popup-address">${place.address} • ~${place.visit_minutes} мин. • <i>$
+{place.atmosphere}</i></div>
+ <div class="popup-tags">${tagsHtml}</div>
+ <div class="popup-facts">${place.facts}</div>
+ `;
 }
 
-// 3. Отрисовка маркеров на карте
-function renderMarkers(placesList) {
-    markersLayer.clearLayers();
-
-    placesList.forEach(place => {
-        const tagsHtml = place.tags
-            .map(tag => `<span class="tag-badge">#${tag}</span>`)
-            .join('');
-
-        const popupContent = `
-            <div class="popup-title">${place.id}. ${place.name}</div>
-            <div class="popup-address">${place.address} • ~${place.visit_minutes} мин. • <i>${place.atmosphere}</i></div>
-            <div class="popup-tags">${tagsHtml}</div>
-            <div class="popup-facts">${place.facts}</div>
-        `;
-
-        const marker = L.marker([place.lat, place.lng])
-            .bindPopup(popupContent, { maxWidth: 280 });
-        
-        markersLayer.addLayer(marker);
-    });
+// 3. NLP-анализатор пользовательского запроса
+function parseUserQuery(query) {
+ const q = query.toLowerCase();
+ // Извлечение времени прогулки (в минутах)
+ let targetMinutes = 90;
+ if (q.includes('полчаса') || q.includes('пол часа')) {
+ targetMinutes = 30;
+ } else if (q.includes('полтора') || q.includes('1,5') || q.includes('1.5')) {
+ targetMinutes = 90;
+ } else if (q.includes('пару часов') || q.includes('два часа')) {
+ targetMinutes = 120;
+ } else {
+ const hourMatch = q.match(/(\d+(?:[.,]\d+)?)\s*(?:час|ч\b)/);
+ const minMatch = q.match(/(\d+)\s*(?:мин)/);
+ if (hourMatch) {
+ targetMinutes = Math.round(parseFloat(hourMatch[1].replace(',', '.')) * 60);
+ } else if (minMatch) {
+ targetMinutes = parseInt(minMatch[1], 10);
+ }
+ }
+ targetMinutes = Math.max(30, Math.min(240, targetMinutes));
+ // Определение темпа ходьбы (км/ч)
+ let speedKmh = 4.5;
+ let paceLabel = 'средний';
+ if (q.includes('спокойн') || q.includes('медлен') || q.includes('не спеша') || q.includes('размерен'))
+{
+ speedKmh = 3.5;
+ paceLabel = 'спокойный';
+ } else if (q.includes('быстр') || q.includes('бодр') || q.includes('активн')) {
+ speedKmh = 5.5;
+ paceLabel = 'бодрый';
+ }
+ // Словарь тематических соответствий
+ const intentDictionary = [
+ { words: ['модерн', 'витраж', 'северн'], tags: ['модерн'], weight: 5 },
+ { words: ['конструктив', 'авангард', 'советск', 'коммун'], tags: ['конструктивизм'], weight: 5 },
+ { words: ['двор', 'колодц', 'подворот', 'скрыт'], tags: ['дворы'], weight: 5 },
+ { words: ['парадн', 'лестниц', 'камин', 'ромашк', 'ротонд'], tags: ['парадные'], weight: 5 },
+ { words: ['истор', 'дворц', 'цар', 'импер', 'собор'], tags: ['история'], weight: 4 },
+ { words: ['литератур', 'пушкин', 'бродск', 'ахматов', 'книг', 'поэт', 'писател'], tags:
+['литература'], weight: 5 },
+ { words: ['стрит', 'мозаик', 'арт', 'современ'], tags: ['стрит-арт'], weight: 5 },
+ { words: ['набережн', 'нев', 'фонтанк', 'мойк', 'канал', 'мост', 'вод'], tags: ['набережные'],
+weight: 4 },
+ { words: ['панорам', 'вид', 'смотров', 'высот'], tags: ['панорамы'], weight: 4 },
+ { words: ['символ', 'главн', 'классик', 'турист', 'известн', 'достопримечательност'], tags:
+['символ спб'], weight: 4 },
+ { words: ['фото', 'красив', 'инстаграм', 'кадр'], tags: ['хорошие фото'], weight: 3 },
+ { words: ['архитектур', 'здан', 'дом', 'стил'], tags: ['архитектура'], weight: 3 },
+ { words: ['кофе', 'кафе', 'ресторан', 'поест', 'перекус', 'пышк', 'десерт', 'вкусн', 'бар'],
+atmosphere: 'вкусно', weight: 6 },
+ { words: ['тих', 'уют', 'без толп', 'уедин'], atmosphere: 'тихо', weight: 4 },
+ { words: ['андеграунд', 'неформал', 'мистик', 'рок'], atmosphere: 'андеграунд', weight: 5 },
+ { words: ['парадн', 'роскош', 'торжествен'], atmosphere: 'парадно', weight: 4 }
+ ];
+ const matchedTags = new Set();
+ const matchedAtmospheres = new Set();
+ intentDictionary.forEach(rule => {
+ if (rule.words.some(w => q.includes(w))) {
+ if (rule.tags) rule.tags.forEach(t => matchedTags.add(t));
+ if (rule.atmosphere) matchedAtmospheres.add(rule.atmosphere);
+ }
+ });
+ return {
+ rawQuery: query,
+ targetMinutes,
+ speedKmh,
+ paceLabel,
+ matchedTags: Array.from(matchedTags),
+ matchedAtmospheres: Array.from(matchedAtmospheres)
+ };
 }
 
-// Кнопка сброса: показать все 51 точку
-document.getElementById('reset-btn').addEventListener('click', () => {
-    renderMarkers(allPlaces);
-    map.setView([59.9365, 30.3350], 14);
+// Расчёт расстояния по прямой (формула гаверсинусов, в км)
+function getDistanceKm(lat1, lon1, lat2, lon2) {
+ const R = 6371;
+ const dLat = (lat2 - lat1) * Math.PI / 180;
+ const dLon = (lon2 - lon1) * Math.PI / 180;
+ const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+ Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+ Math.sin(dLon / 2) * Math.sin(dLon / 2);
+ return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+// 4. Алгоритм отбора и оптимизации маршрута под бюджет времени
+function buildOptimalRoute(parsed) {
+ const scoredPlaces = allPlaces.map(place => {
+ let score = 0;
+ place.tags.forEach(tag => {
+ if (parsed.matchedTags.includes(tag)) score += 5;
+ });
+ if (parsed.matchedAtmospheres.includes(place.atmosphere)) {
+ score += 6;
+ }
+ const queryWords = parsed.rawQuery.toLowerCase().split(/\s+/).filter(w => w.length > 4);
+ queryWords.forEach(word => {
+ const stem = word.slice(0, -1);
+ if (place.name.toLowerCase().includes(stem)) score += 8;
+ if (place.facts.toLowerCase().includes(stem)) score += 2;
+ });
+ if (parsed.matchedTags.length === 0 && parsed.matchedAtmospheres.length === 0) {
+ if (place.tags.includes('символ спб') || place.tags.includes('архитектура')) score += 3;
+ }
+ score += Math.random() * 1.5;
+ return { ...place, score };
+ });
+ scoredPlaces.sort((a, b) => b.score - a.score);
+ const candidates = scoredPlaces.slice(0, 15);
+ if (candidates.length === 0) return [];
+ let startIdx = candidates.findIndex(p => p.visit_minutes <= parsed.targetMinutes * 0.7);
+ if (startIdx === -1) startIdx = 0;
+ const selected = [candidates[startIdx]];
+ const remaining = candidates.filter((_, idx) => idx !== startIdx);
+ let totalMinutes = selected[0].visit_minutes;
+ const walkFactor = 1.3;
+ while (remaining.length > 0 && selected.length < 8) {
+ const lastPlace = selected[selected.length - 1];
+ let bestIdx = -1;
+ let bestMetric = Infinity;
+ for (let i = 0; i < remaining.length; i++) {
+ const candidate = remaining[i];
+ const distKm = getDistanceKm(lastPlace.lat, lastPlace.lng, candidate.lat, candidate.lng) *
+walkFactor;
+ const walkMins = Math.round((distKm / parsed.speedKmh) * 60);
+ const projectedTotal = totalMinutes + walkMins + candidate.visit_minutes;
+ if (projectedTotal <= parsed.targetMinutes * 1.1) {
+ const metric = distKm - (candidate.score * 0.08);
+ if (metric < bestMetric) {
+ bestMetric = metric;
+ bestIdx = i;
+ }
+ }
+ }
+ if (bestIdx === -1) break;
+ const nextPlace = remaining.splice(bestIdx, 1)[0];
+ const distKm = getDistanceKm(lastPlace.lat, lastPlace.lng, nextPlace.lat, nextPlace.lng) *
+walkFactor;
+ const walkMins = Math.max(2, Math.round((distKm / parsed.speedKmh) * 60));
+ nextPlace.walkFromPrevKm = distKm;
+ nextPlace.walkFromPrevMins = walkMins;
+ totalMinutes += walkMins + nextPlace.visit_minutes;
+ selected.push(nextPlace);
+ }
+ return selected;
+}
+
+// 5. Получение реального пешеходного трека по улицам через OSRM
+async function fetchWalkingGeometry(routePlaces) {
+ if (routePlaces.length < 2) return null;
+ const coordsString = routePlaces.map(p => `${p.lng},${p.lat}`).join(';');
+ const osrmUrl = 'https://' + `router.project-osrm.org/route/v1/foot/${coordsString}?
+overview=full&geometries=geojson`;
+ try {
+ const response = await fetch(osrmUrl);
+ if (!response.ok) throw new Error('OSRM недоступен');
+ const data = await response.json();
+ if (data.routes && data.routes.length > 0) {
+ const latLngs = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+ const realDistanceKm = data.routes[0].distance / 1000;
+ return { latLngs, realDistanceKm };
+ }
+ } catch (e) {
+ console.warn('Используем упрощённую линию маршрута:', e.message);
+ }
+ return null;
+}
+// 6. Генератор связного текста экскурсии с логическими связками
+function generateCohesiveGuideHtml(routePlaces, parsed, realDistanceKm) {
+ const totalVisitMins = routePlaces.reduce((sum, p) => sum + p.visit_minutes, 0);
+ const totalDistanceKm = realDistanceKm || routePlaces.reduce((sum, p) => sum + (p.walkFromPrevKm ||
+0), 0);
+ const totalWalkMins = Math.round((totalDistanceKm / parsed.speedKmh) * 60);
+ const totalTripMins = totalVisitMins + totalWalkMins;
+ const themesText = parsed.matchedTags.length > 0
+ ? `по темам: ${parsed.matchedTags.map(t => `#${t}`).join(', ')}`
+ : 'по знаковым архитектурным и средовым точкам Центрального района';
+ const connectors = [
+ 'Отсюда направляемся дальше по кварталам исторического центра.',
+ 'Продолжаем прогулку: следующая точка раскроет район с нового ракурса.',
+ 'Переходим к следующей остановке, обращая внимание на смену архитектурного ритма.',
+ 'Двигаемся дальше по маршруту — впереди ещё одна характерная деталь петербургской среды.',
+ 'Не сбавляя темпа, отправляемся к следующему адресу нашей прогулки.'
+ ];
+ let html = `
+ <div class="route-summary">
+ <div class="route-summary-title">Маршрут построен (${routePlaces.length} остановок)</div>
+ <div class="route-metrics">
+ <span>⏱ ~${totalTripMins} мин. (лимит: ${parsed.targetMinutes} мин.)</span>
+ <span> ${totalDistanceKm.toFixed(1)} км (${parsed.paceLabel} темп)</span>
+ </div>
+ </div>
+ <div class="guide-intro">
+ Добро пожаловать на персональную прогулку ${themesText}. Мы стартуем у точки «$
+{routePlaces[0].name}» и пройдём логичным пешим маршрутом без лишних кругов.
+ </div>
+ `;
+ routePlaces.forEach((place, index) => {
+ if (index > 0) {
+ const stepMins = place.walkFromPrevMins || 5;
+ const stepMeters = Math.round((place.walkFromPrevKm || 0.4) * 1000);
+ const phrase = place.atmosphere === 'вкусно'
+ ? 'Самое время сделать паузу, перевести дух и заглянуть в атмосферное заведение.'
+ : connectors[(index - 1) % connectors.length];
+ html += `
+ <div class="transition-step">
+ <span>↓ <b>Переход:</b> ~${stepMeters} м (${stepMins} мин. пешком). ${phrase}</span>
+ </div>
+ `;
+ }
+ html += `
+ <div class="stop-card">
+ <div class="stop-header">
+ <span class="stop-number">${index + 1}</span>
+ <span class="stop-title">${place.name}</span>
+ </div>
+ <div class="stop-meta">${place.address} • осмотр ~${place.visit_minutes} мин. • $
+{place.atmosphere}</div>
+ <div class="stop-text">${place.facts}</div>
+ </div>
+ `;
+ });
+ html += `
+ <div class="guide-outro">
+ Наша прогулка завершается у объекта «${routePlaces[routePlaces.length - 1].name}». Общее время
+пути и осмотра составило около ${totalTripMins} минут. Вы можете изменить запрос выше, чтобы исследовать
+другие уголки района!
+ </div>
+ `;
+ return html;
+}
+
+// 7. Обработка нажатия на кнопку «Построить маршрут»
+document.getElementById('generate-btn').addEventListener('click', async () => {
+ const query = document.getElementById('user-prompt').value.trim();
+ if (!query) {
+ alert('Пожалуйста, напишите, что вам интересно и сколько у вас времени.');
+ return;
+ }
+ const btn = document.getElementById('generate-btn');
+ btn.disabled = true;
+ btn.textContent = 'Строим маршрут...';
+ const parsed = parseUserQuery(query);
+ const routePlaces = buildOptimalRoute(parsed);
+ if (routePlaces.length === 0) {
+ document.getElementById('route-output').innerHTML = 'Не удалось подобрать точки под запрос.Попробуйте изменить формулировку.';
+ btn.disabled = false;
+ btn.textContent = 'Построить маршрут';
+ return;
+ }
+ markersLayer.clearLayers();
+ routeLayer.clearLayers();
+ routePlaces.forEach((place, idx) => {
+ const numberIcon = L.divIcon({
+ className: 'custom-num-marker',
+ html: `${idx + 1}`,
+ iconSize: [28, 28],
+ iconAnchor: [14, 14]
+ });
+ const marker = L.marker([place.lat, place.lng], { icon: numberIcon })
+ .bindPopup(createPopupHtml(place, idx + 1), { maxWidth: 280 });
+ markersLayer.addLayer(marker);
+ });
+ const osrmResult = await fetchWalkingGeometry(routePlaces);
+ const lineCoords = osrmResult ? osrmResult.latLngs : routePlaces.map(p => [p.lat, p.lng]);
+ const polyline = L.polyline(lineCoords, {
+ color: '#2563eb',
+ weight: 5,
+ opacity: 0.85,
+ lineJoin: 'round'
+ }).addTo(routeLayer);
+ map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
+ const guideHtml = generateCohesiveGuideHtml(routePlaces, parsed, osrmResult ?
+osrmResult.realDistanceKm : null);
+ document.getElementById('route-output').innerHTML = guideHtml;
+ btn.disabled = false;
+ btn.textContent = 'Построить маршрут';
 });
-
-// Запускаем загрузку при открытии страницы
+// Кнопка сброса к показу всех 51 точек
+document.getElementById('reset-btn').addEventListener('click', () => {
+ renderAllMarkers(allPlaces);
+ map.setView([59.9365, 30.3350], 14);
+ document.getElementById('route-output').innerHTML = `
+ <div class="placeholder-text">
+ На карте отмечены все <b>51 объект</b> базы Центрального района. Нажмите на любую булавку для
+справки или введите запрос выше.
+ </div>
+ `;
+});
+// Клик по быстрым кнопкам-подсказкам
+document.querySelectorAll('.chip').forEach(chip => {
+ chip.addEventListener('click', () => {
+ document.getElementById('user-prompt').value = chip.dataset.text;
+ document.getElementById('generate-btn').click();
+ });
+});
+// Старт приложения
 loadPlaces();

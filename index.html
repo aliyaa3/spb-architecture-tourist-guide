@@ -4,40 +4,49 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Архитектурный гид: Центральный район СПб</title>
-    <!-- Полная ссылка на стили карты Leaflet -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com" />
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="app-container">
+        <!-- Левая панель управления и текста экскурсии -->
         <aside class="sidebar">
             <header class="sidebar-header">
-                <h1>Гид по центру Северной столицы</h1>
+                <h1>Гид по центру Санкт-Петербурга</h1>
                 <p>Персональные пешие маршруты по архитектуре и городской среде</p>
             </header>
 
             <div class="controls">
-                <label for="user-prompt">Что вам интересно и сколько есть времени?</label>
+                <label for="user-prompt">Опишите желаемую прогулку (тема, время, темп):</label>
                 <textarea id="user-prompt" rows="3" placeholder="Например: Хочу погулять 1,5 часа в спокойном темпе, посмотреть модерн, дворы-колодцы и выпить кофе"></textarea>
                 
+                <!-- Быстрые примеры запросов -->
+                <div class="quick-prompts">
+                    <span class="chip" data-text="Модерн и парадные на 1,5 часа в спокойном темпе">Модерн и парадные (1,5 ч)</span>
+                    <span class="chip" data-text="Скрытые дворы, стрит-арт и андеграунд на 1 час">Дворы и андеграунд (1 ч)</span>
+                    <span class="chip" data-text="Главные символы Петербурга и набережные на 2 часа">Классика и набережные (2 ч)</span>
+                    <span class="chip" data-text="Литературный Петербург и уютное кафе на 1,5 часа">Литература и кафе (1,5 ч)</span>
+                </div>
+
                 <div class="button-group">
                     <button id="generate-btn" class="primary-btn">Построить маршрут</button>
-                    <button id="reset-btn" class="secondary-btn">Показать все точки</button>
+                    <button id="reset-btn" class="secondary-btn">Все точки</button>
                 </div>
             </div>
 
+            <!-- Блок вывода маршрута и связного рассказа -->
             <div id="route-output" class="route-output">
                 <div class="placeholder-text">
-                    На карте отмечены все объекты нашей базы. Нажмите на любую точку, чтобы посмотреть описание, или введите запрос выше.
+                    На карте отмечены все объекты Центрального района. Нажмите на любую точку для справки или введите запрос выше, чтобы построить персональный маршрут.
                 </div>
             </div>
         </aside>
 
+        <!-- Правая часть с картой -->
         <main id="map"></main>
     </div>
 
-    <!-- Полная ссылка на скрипт карты Leaflet -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com"></script>
     <script src="app.js"></script>
 </body>
 </html>

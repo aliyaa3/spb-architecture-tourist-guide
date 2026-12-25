@@ -20,8 +20,8 @@ body {
 
 /* Левая колонка */
 .sidebar {
-    width: 420px;
-    min-width: 340px;
+    width: 450px;
+    min-width: 350px;
     background: #ffffff;
     border-right: 1px solid #e5e7eb;
     display: flex;
@@ -29,7 +29,7 @@ body {
     padding: 20px;
     overflow-y: auto;
     z-index: 1000;
-    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.06);
 }
 
 .sidebar-header h1 {
@@ -42,19 +42,19 @@ body {
 .sidebar-header p {
     font-size: 0.85rem;
     color: #6b7280;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .controls {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding-bottom: 18px;
+    padding-bottom: 16px;
     border-bottom: 1px solid #e5e7eb;
 }
 
 .controls label {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 600;
     color: #374151;
 }
@@ -75,9 +75,34 @@ textarea:focus {
     border-color: #2563eb;
 }
 
+/* Быстрые чипсы-подсказки */
+.quick-prompts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chip {
+    background: #f3f4f6;
+    color: #374151;
+    font-size: 0.75rem;
+    padding: 4px 9px;
+    border-radius: 14px;
+    cursor: pointer;
+    border: 1px solid #e5e7eb;
+    transition: all 0.15s;
+}
+
+.chip:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+}
+
 .button-group {
     display: flex;
     gap: 8px;
+    margin-top: 2px;
 }
 
 button {
@@ -100,6 +125,11 @@ button {
     background-color: #1d4ed8;
 }
 
+.primary-btn:disabled {
+    background-color: #93c5fd;
+    cursor: not-allowed;
+}
+
 .secondary-btn {
     background-color: #f3f4f6;
     color: #374151;
@@ -111,9 +141,9 @@ button {
 }
 
 .route-output {
-    margin-top: 18px;
+    margin-top: 16px;
     font-size: 0.92rem;
-    line-height: 1.5;
+    line-height: 1.55;
 }
 
 .placeholder-text {
@@ -121,6 +151,119 @@ button {
     background: #f3f4f6;
     padding: 14px;
     border-radius: 8px;
+}
+
+/* Сводка маршрута */
+.route-summary {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+}
+
+.route-summary-title {
+    font-weight: 700;
+    color: #1e3a8a;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+}
+
+.route-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.82rem;
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
+.guide-intro, .guide-outro {
+    font-style: italic;
+    color: #4b5563;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: #f9fafb;
+    border-left: 3px solid #2563eb;
+    border-radius: 0 8px 8px 0;
+}
+
+.guide-outro {
+    margin-top: 14px;
+    border-left-color: #10b981;
+}
+
+/* Карточка остановки */
+.stop-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: #ffffff;
+}
+
+.stop-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.stop-number {
+    background: #2563eb;
+    color: white;
+    font-weight: 700;
+    font-size: 0.78rem;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.stop-title {
+    font-weight: 700;
+    color: #111827;
+    font-size: 0.95rem;
+}
+
+.stop-meta {
+    font-size: 0.78rem;
+    color: #6b7280;
+    margin-bottom: 8px;
+}
+
+.stop-text {
+    color: #374151;
+    font-size: 0.88rem;
+}
+
+/* Переход между точками */
+.transition-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    margin: 6px 0 10px 10px;
+    border-left: 2px dashed #93c5fd;
+    color: #4b5563;
+    font-size: 0.82rem;
+}
+
+/* Маркеры с цифрами на карте */
+.custom-num-marker {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
 }
 
 /* Правая колонка (карта) */
@@ -133,7 +276,7 @@ button {
 /* Стили всплывающего окна на карте */
 .popup-title {
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 0.98rem;
     margin-bottom: 4px;
     color: #111827;
 }
@@ -160,23 +303,22 @@ button {
 }
 
 .popup-facts {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     line-height: 1.4;
     color: #374151;
 }
 
-/* Адаптивность для мобильных экранов */
 @media (max-width: 768px) {
     .app-container {
         flex-direction: column-reverse;
     }
     .sidebar {
         width: 100%;
-        height: 45vh;
+        height: 50vh;
         border-right: none;
         border-top: 1px solid #e5e7eb;
     }
     #map {
-        height: 55vh;
+        height: 50vh;
     }
 }
