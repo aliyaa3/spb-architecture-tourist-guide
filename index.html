@@ -34,10 +34,21 @@
                     </select>
                 </div>
                 <details class="api-box">
-                    <summary>🔑 API-ключ ИИ (Hugging Face)</summary>
+                    <summary>API-ключ ИИ (Hugging Face)</summary>
                     <div class="api-input-row">
                         <input type="password" id="hf-token" placeholder="Вставьте токен hf_..." />
-                        <button type="button" id="save-token-btn" class="secondary-btn">ОК</button>
+                        <button type="button" class="secondary-btn" onclick="
+                            const val = document.getElementById('hf-token').value.trim();
+                            const st = document.getElementById('token-status');
+                            if (val) {
+                                localStorage.setItem('hf_api_token', val);
+                                st.textContent = 'Ключ сохранён в браузере';
+                                st.style.color = '#15803d';
+                            } else {
+                                localStorage.removeItem('hf_api_token');
+                                st.textContent = 'Ключ удалён';
+                            }
+                        ">ОК</button>
                     </div>
                     <small id="token-status">Ключ хранится только в вашем браузере</small>
                 </details>
