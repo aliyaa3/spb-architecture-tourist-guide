@@ -42,6 +42,17 @@ function renderAllMarkers(placesList) {
     });
 }
 
+function createPopupHtml(place, stepNumber = null) {
+    const tagsHtml = place.tags.map(t => `<span class="tag-badge">#${t}</span>`).join('');
+    const titlePrefix = stepNumber ? `Остановка №${stepNumber}: ` : `${place.id}. `;
+    return `
+        <div class="popup-title">${titlePrefix}${place.name}</div>
+        <div class="popup-address">${place.address} • ~${place.visit_minutes} мин. • <i>${place.atmosphere}</i></div>
+        <div class="popup-tags">${tagsHtml}</div>
+        <div class="popup-facts">${place.facts}</div>
+    `;
+}
+
 // 3. NLP-анализатор пользовательского запроса
 function parseUserQuery(query) {
  const q = query.toLowerCase();
