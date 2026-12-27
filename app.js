@@ -384,6 +384,88 @@ function generateCohesiveGuideHtml(routePlaces, parsed, realDistanceKm) {
     return html;
 }
 
+// Запрос к нейросети Hugging Face для генерации связного текста экскурсии
+async function fetchAiGuideText(routePlaces, parsed, totalTripMins, totalDistanceKm) {
+    const token = localStorage.getItem('hf_api_token');
+    if (!token) return null;
+
+    const styleDescriptions = {
+        friendly: 'дружеский, живой и тёплый тон современного петербургского экскурсовода',
+        academic: 'строгий академический, искусствоведческий и краеведческий стиль',
+        urban: 'современный урбанистический анализ городской среды, пешеходных потоков и сценариев',
+        gloomy: 'атмосферный петербургский мистический стиль в духе легенд и произведений Достоевского'
+    };
+
+    const stylePrompt = styleDescriptions[parsed.guideStyle] || styleDescriptions.friendly;
+
+    const placesPayload = routePlaces.map((p, i) => ({
+        step: i + 1,
+        name: p.name,
+        address: p.address,
+        visit_minutes: p.visit_minutes,
+        walk_from_prev_mins: p.walkFromPrevMins || 0,
+        facts: p.facts
+    }));
+
+    const systemPrompt = `Ты — профессиональный гид по Санкт-Петербургу. Твоя задача — составить связный текст пешей экскурсии по переданному списку точек.
+СТРОГИЕ ПРАВИЛА:
+1. Используй ТОЛЬКО исторические и архитектурные факты из поля "facts" переданного JSON. Категорически запрещено выдумывать даты, имена архитекторов и события, которых нет в данных.
+2. Выдерживай стиль: ${stylePrompt}.
+3. Между точками обязательно пиши логические связки-переходы (указывая время ходьбы из walk_from_prev_mins), чтобы рассказ читался как единая прогулка.
+4. Оформи ответ аккуратным HTML с использованием тегов <h4> для названий остановок и <p> для текста (без markdown-звёздочек ** и без тегов html/body).`;
+
+    const userMessage = `Запрос пользователя: "${parsed.rawQuery}". Общее время: ~${totalTripMins} мин., дистанция: ${totalDistanceKm.toFixed(1)} км.\nСписок остановок:\n${JSON.stringify(placesPayload, null, 2)}`;
+
+    const hfUrl = 'https://' + 'router.huggingface.co/v1/chat/completions';
+
+    try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+        const response = await fetch(hfUrl, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                model: 'Qwen/Qwen2.5-72B-Instruct',
+                messages: [
+                    { role: 'system', content: systemPrompt },
+                    { role: 'user', content: userMessage }
+                ],
+                temperature: 0.4,
+                max_tokens: 1500
+            }),
+            signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+            throw new Error(`Ошибка API (${response.status})`);
+        }
+
+        const data = await response.json();
+        const aiHtml = data.choices?.[0]?.message?.content;
+        if (!aiHtml) return null;
+
+        return `
+            <div class="route-summary">
+                <div class="route-summary-title">✨ ИИ-маршрут построен (${routePlaces.length} остановок)</div>
+                <div class="route-metrics">
+                    <span>⏱ ~${totalTripMins} мин. (лимит: ${parsed.targetMinutes} мин.)</span>
+                    <span>🚶 ${totalDistanceKm.toFixed(1)} км (${parsed.paceLabel})</span>
+                </div>
+            </div>
+            <div class="stop-card">${aiHtml.replace(/```html|```/g, '')}</div>
+        `;
+    } catch (err) {
+        console.warn('Переключаемся на локальный генератор:', err.message);
+        return null;
+    }
+}
+
 
 // 7. Обработка нажатия на кнопку «Построить маршрут»
 document.getElementById('generate-btn').addEventListener('click', async () => {
@@ -431,14 +513,23 @@ document.getElementById('generate-btn').addEventListener('click', async () => {
  });
 
  const lineCoords = osrmResult ? osrmResult.latLngs : routePlaces.map(p => [p.lat, p.lng]);
- const polyline = L.polyline(lineCoords, {
- color: '#2563eb',
- weight: 5,
- opacity: 0.85,
- lineJoin: 'round'
- }).addTo(routeLayer);
- map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
- const guideHtml = generateCohesiveGuideHtml(routePlaces, parsed, osrmResult ? osrmResult.realDistanceKm : null);
+     const polyline = L.polyline(lineCoords, {
+        color: '#B34627',
+        weight: 5,
+        opacity: 0.85,
+        lineJoin: 'round'
+    }).addTo(routeLayer);
+
+    map.fitBounds(polyline.getBounds(), { padding: [40, 40] });
+
+    const totalVisitMins = routePlaces.reduce((sum, p) => sum + p.visit_minutes, 0);
+    const totalDistanceKm = (osrmResult && osrmResult.realDistanceKm) ? osrmResult.realDistanceKm : routePlaces.reduce((sum, p) => sum + (p.walkFromPrevKm || 0), 0);
+    const totalTripMins = totalVisitMins + Math.round((totalDistanceKm / parsed.speedKmh) * 60);
+
+    let guideHtml = await fetchAiGuideText(routePlaces, parsed, totalTripMins, totalDistanceKm);
+    if (!guideHtml) {
+        guideHtml = generateCohesiveGuideHtml(routePlaces, parsed, totalDistanceKm);
+    }
  document.getElementById('route-output').innerHTML = guideHtml;
  btn.disabled = false;
  btn.textContent = 'Построить маршрут';
@@ -462,3 +553,14 @@ document.querySelectorAll('.chip').forEach(chip => {
 });
 // Старт приложения
 loadPlaces();
+
+// Подставляем сохранённый токен при загрузке страницы
+const savedToken = localStorage.getItem('hf_api_token');
+if (savedToken && document.getElementById('hf-token')) {
+    document.getElementById('hf-token').value = savedToken;
+    const st = document.getElementById('token-status');
+    if (st) {
+        st.textContent = '✅ Ключ загружен из браузера';
+        st.style.color = '#15803d';
+    }
+}
