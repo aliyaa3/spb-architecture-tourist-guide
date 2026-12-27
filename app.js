@@ -424,7 +424,7 @@ async function fetchAiGuideText(routePlaces, parsed, totalTripMins, totalDistanc
 
     const userMessage = `Запрос пользователя: "${parsed.rawQuery}". Общее время: ~${totalTripMins} мин., дистанция: ${totalDistanceKm.toFixed(1)} км.\nСписок остановок:\n${JSON.stringify(placesPayload, null, 2)}`;
 
-    const hfUrl = ['https://models', 'inference', 'ai', 'azure', 'com'].join('.') + '/chat/completions';
+    const hfUrl = ['https://models', 'github', 'ai'].join('.') + '/inference/chat/completions';
 
     try {
         const controller = new AbortController();
