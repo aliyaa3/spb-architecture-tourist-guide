@@ -424,7 +424,7 @@ async function fetchAiGuideText(routePlaces, parsed, totalTripMins, totalDistanc
 
     const userMessage = `Запрос пользователя: "${parsed.rawQuery}". Общее время: ~${totalTripMins} мин., дистанция: ${totalDistanceKm.toFixed(1)} км.\nСписок остановок:\n${JSON.stringify(placesPayload, null, 2)}`;
 
-    const hfUrl = 'https://' + 'router.huggingface.co/v1/chat/completions';
+    const hfUrl = 'https://' + 'api.mistral.ai/v1/chat/completions';
 
     try {
         const controller = new AbortController();
@@ -437,7 +437,7 @@ async function fetchAiGuideText(routePlaces, parsed, totalTripMins, totalDistanc
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                model: 'meta-llama/Llama-3.2-3B-Instruct',
+                model: 'mistral-small-latest',
                 messages: [
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userMessage }
