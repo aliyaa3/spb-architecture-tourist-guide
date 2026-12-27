@@ -24,25 +24,22 @@ async function loadPlaces() {
  `;
  }
 }
-// Отрисовка всех 51 точек в режиме обзора
+// Отрисовка всех 51 точек в режиме обзора (в терракотовой палитре)
 function renderAllMarkers(placesList) {
- markersLayer.clearLayers();
- routeLayer.clearLayers();
- placesList.forEach(place => {
- const marker = L.marker([place.lat, place.lng])
- .bindPopup(createPopupHtml(place), { maxWidth: 280 });
- markersLayer.addLayer(marker);
- });
-}
-function createPopupHtml(place, stepNumber = null) {
- const tagsHtml = place.tags.map(t => `<span class="tag-badge">#${t}</span>`).join('');
- const titlePrefix = stepNumber ? `Остановка №${stepNumber}: ` : `${place.id}. `;
- return `
- <div class="popup-title">${titlePrefix}${place.name}</div>
- <div class="popup-address">${place.address} • ~${place.visit_minutes} мин. • <i>${place.atmosphere}</i></div>
- <div class="popup-tags">${tagsHtml}</div>
- <div class="popup-facts">${place.facts}</div>
- `;
+    markersLayer.clearLayers();
+    routeLayer.clearLayers();
+
+    const dotIcon = L.divIcon({
+        className: 'custom-dot-marker',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7]
+    });
+
+    placesList.forEach(place => {
+        const marker = L.marker([place.lat, place.lng], { icon: dotIcon })
+            .bindPopup(createPopupHtml(place), { maxWidth: 280 });
+        markersLayer.addLayer(marker);
+    });
 }
 
 // 3. NLP-анализатор пользовательского запроса
@@ -429,7 +426,7 @@ async function fetchAiGuideText(routePlaces, parsed, totalTripMins, totalDistanc
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                model: 'Qwen/Qwen2.5-72B-Instruct',
+                model: 'meta-llama/Llama-3.2-3B-Instruct',
                 messages: [
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userMessage }

@@ -502,3 +502,15 @@ button {
         right: auto !important;
     }
 }
+/* Изначальные терракотовые маркеры всех точек на карте */
+.custom-dot-marker {
+    background: linear-gradient(135deg, #D97434 0%, #B34627 100%);
+    border: 2px solid #FFFDFB;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(92, 34, 15, 0.4);
+    transition: transform 0.15s ease;
+}
+
+.custom-dot-marker:hover {
+    transform: scale(1.25);
+}
