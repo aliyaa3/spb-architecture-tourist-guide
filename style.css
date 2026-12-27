@@ -5,9 +5,9 @@
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    color: #0f172a;
-    background-color: #e2e8f0;
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #3D1E12;
+    background-color: #EFE1D1;
     height: 100vh;
     width: 100vw;
     overflow: hidden;
@@ -28,39 +28,39 @@ body {
     z-index: 1;
 }
 
-/* Мягкая зимняя цветокоррекция карты */
+/* Тёплая песочно-терракотовая цветокоррекция карты */
 .leaflet-tile-pane {
-    filter: saturate(78%) contrast(1.04) brightness(1.02);
+    filter: sepia(35%) saturate(85%) contrast(1.03) brightness(1.01);
 }
 
-/* Сдвигаем кнопки зума карты вправо, чтобы их не перекрывала панель */
+/* Сдвигаем кнопки зума карты вправо */
 .leaflet-left {
     left: auto !important;
     right: 16px !important;
 }
 
-/* Плавающая стеклянная панель (Glassmorphism) */
+/* Плавающая стеклянная панель в песочных тонах */
 .sidebar {
     position: absolute;
     top: 16px;
     left: 16px;
     bottom: 16px;
-    width: 440px;
+    width: 445px;
     max-width: calc(100vw - 32px);
-    background: rgba(255, 255, 255, 0.86);
+    background: rgba(248, 241, 233, 0.88);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(223, 157, 103, 0.45);
     border-radius: 22px;
     display: flex;
     flex-direction: column;
     padding: 22px;
     overflow-y: auto;
     z-index: 1000;
-    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 20px 45px rgba(92, 34, 15, 0.16), 0 4px 12px rgba(92, 34, 15, 0.06);
 }
 
-/* Тонкий современный скроллбар */
+/* Скроллбар */
 .sidebar::-webkit-scrollbar {
     width: 6px;
 }
@@ -68,63 +68,34 @@ body {
     background: transparent;
 }
 .sidebar::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.45);
+    background: rgba(186, 83, 43, 0.35);
     border-radius: 10px;
 }
 .sidebar::-webkit-scrollbar-thumb:hover {
-    background: rgba(100, 116, 139, 0.7);
+    background: rgba(179, 70, 39, 0.65);
 }
 
 /* Шапка панели */
 .sidebar-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
     margin-bottom: 16px;
 }
 
 .sidebar-header h1 {
-    font-size: 1.42rem;
+    font-size: 1.4rem;
     font-weight: 800;
     letter-spacing: -0.02em;
-    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+    background: linear-gradient(135deg, #B34627 0%, #D97434 100%);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
     margin-bottom: 4px;
 }
 
 .sidebar-header p {
-    font-size: 0.84rem;
-    color: #475569;
-    line-height: 1.35;
-}
-
-/* Кнопка включения/выключения снега */
-.snow-btn {
-    background: rgba(239, 246, 255, 0.9);
-    border: 1px solid #bfdbfe;
-    border-radius: 12px;
-    width: 38px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.1rem;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.1);
-}
-
-.snow-btn:hover {
-    transform: translateY(-1px) scale(1.05);
-    background: #dbeafe;
-}
-
-.snow-btn.off {
-    opacity: 0.5;
-    filter: grayscale(100%);
+    font-size: 0.82rem;
+    color: #7A4B38;
+    line-height: 1.4;
+    font-weight: 500;
 }
 
 /* Блок управления */
@@ -133,34 +104,37 @@ body {
     flex-direction: column;
     gap: 12px;
     padding-bottom: 18px;
-    border-bottom: 1px solid rgba(203, 213, 225, 0.6);
+    border-bottom: 1px solid rgba(223, 157, 103, 0.45);
 }
 
 .controls label {
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     font-weight: 600;
-    color: #334155;
+    color: #5C2E1C;
 }
 
 textarea {
     width: 100%;
     padding: 12px 14px;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid #cbd5e1;
+    background: rgba(255, 252, 248, 0.95);
+    border: 1px solid #DF9D67;
     border-radius: 14px;
-    font-family: inherit;
-    font-size: 0.9rem;
-    color: #0f172a;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.88rem;
+    color: #3D1E12;
     resize: vertical;
     transition: all 0.2s ease;
-    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+textarea::placeholder {
+    color: #A67B68;
 }
 
 textarea:focus {
     outline: none;
-    border-color: #2563eb;
+    border-color: #BA532B;
     background: #ffffff;
-    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    box-shadow: 0 0 0 4px rgba(217, 116, 52, 0.16);
 }
 
 /* Выбор стиля речи */
@@ -169,33 +143,79 @@ textarea:focus {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    background: rgba(241, 245, 249, 0.8);
+    background: rgba(239, 225, 209, 0.65);
     padding: 8px 12px;
     border-radius: 12px;
-    border: 1px solid rgba(203, 213, 225, 0.6);
+    border: 1px solid rgba(223, 157, 103, 0.5);
 }
 
 .style-selector label {
-    font-size: 0.82rem;
-    color: #475569;
+    font-size: 0.8rem;
+    color: #5C2E1C;
     font-weight: 600;
 }
 
 .style-selector select {
     padding: 6px 10px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #DF9D67;
     border-radius: 8px;
-    font-size: 0.82rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.8rem;
     font-weight: 500;
-    background-color: #ffffff;
-    color: #0f172a;
+    background-color: #FFFDFB;
+    color: #3D1E12;
     cursor: pointer;
-    transition: border-color 0.2s;
 }
 
 .style-selector select:focus {
     outline: none;
-    border-color: #2563eb;
+    border-color: #BA532B;
+}
+
+/* Блок API-ключа */
+.api-box {
+    background: rgba(239, 225, 209, 0.65);
+    border: 1px solid rgba(223, 157, 103, 0.5);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    color: #5C2E1C;
+}
+
+.api-box summary {
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+}
+
+.api-input-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.api-input-row input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1px solid #DF9D67;
+    border-radius: 8px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.8rem;
+    background: #FFFDFB;
+    color: #3D1E12;
+}
+
+.api-input-row button {
+    padding: 6px 12px;
+    flex: 0;
+    font-size: 0.78rem;
+}
+
+.api-box small {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.72rem;
+    color: #7A4B38;
 }
 
 /* Быстрые чипсы-подсказки */
@@ -206,23 +226,23 @@ textarea:focus {
 }
 
 .chip {
-    background: rgba(248, 250, 252, 0.9);
-    color: #334155;
-    font-size: 0.76rem;
+    background: rgba(255, 252, 248, 0.9);
+    color: #6B3621;
+    font-size: 0.74rem;
     font-weight: 500;
     padding: 5px 11px;
     border-radius: 20px;
     cursor: pointer;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #DF9D67;
     transition: all 0.2s ease;
 }
 
 .chip:hover {
-    background: #eff6ff;
-    color: #1d4ed8;
-    border-color: #93c5fd;
+    background: #EFE1D1;
+    color: #B34627;
+    border-color: #BA532B;
     transform: translateY(-1px);
-    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.1);
+    box-shadow: 0 3px 8px rgba(179, 70, 39, 0.14);
 }
 
 /* Кнопки действий */
@@ -236,22 +256,23 @@ button {
     padding: 11px 16px;
     border: none;
     border-radius: 12px;
-    font-size: 0.9rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.86rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .primary-btn {
-    background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
-    color: white;
+    background: linear-gradient(135deg, #D97434 0%, #B34627 100%);
+    color: #FFFDFB;
     flex: 2;
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    box-shadow: 0 6px 16px rgba(179, 70, 39, 0.28);
 }
 
 .primary-btn:hover {
     transform: translateY(-1px);
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.36);
+    box-shadow: 0 8px 20px rgba(179, 70, 39, 0.38);
 }
 
 .primary-btn:active {
@@ -259,52 +280,52 @@ button {
 }
 
 .primary-btn:disabled {
-    background: #93c5fd;
+    background: #DF9D67;
     box-shadow: none;
     cursor: not-allowed;
 }
 
 .secondary-btn {
-    background: rgba(241, 245, 249, 0.95);
-    color: #334155;
-    border: 1px solid #cbd5e1;
+    background: rgba(239, 225, 209, 0.95);
+    color: #5C2E1C;
+    border: 1px solid #DF9D67;
     flex: 1;
 }
 
 .secondary-btn:hover {
-    background: #e2e8f0;
-    color: #0f172a;
+    background: #E5D0B8;
+    color: #3D1E12;
 }
 
-/* Вывод маршрута и текста экскурсии */
+/* Вывод маршрута */
 .route-output {
     margin-top: 16px;
-    font-size: 0.91rem;
+    font-size: 0.88rem;
     line-height: 1.55;
 }
 
 .placeholder-text {
-    color: #475569;
-    background: rgba(241, 245, 249, 0.8);
+    color: #6B3621;
+    background: rgba(239, 225, 209, 0.65);
     padding: 14px 16px;
     border-radius: 14px;
-    border: 1px dashed #cbd5e1;
+    border: 1px dashed #DF9D67;
 }
 
 /* Сводка маршрута */
 .route-summary {
-    background: linear-gradient(135deg, rgba(239, 246, 255, 0.95) 0%, rgba(224, 242, 254, 0.95) 100%);
-    border: 1px solid #bae6fd;
+    background: linear-gradient(135deg, rgba(239, 225, 209, 0.95) 0%, rgba(223, 157, 103, 0.28) 100%);
+    border: 1px solid #DF9D67;
     border-radius: 14px;
     padding: 14px 16px;
     margin-bottom: 14px;
-    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08);
+    box-shadow: 0 4px 12px rgba(179, 70, 39, 0.08);
 }
 
 .route-summary-title {
     font-weight: 700;
-    color: #0c4a6e;
-    font-size: 0.96rem;
+    color: #8C3319;
+    font-size: 0.94rem;
     margin-bottom: 6px;
 }
 
@@ -312,40 +333,40 @@ button {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    font-size: 0.82rem;
-    color: #0369a1;
+    font-size: 0.8rem;
+    color: #B34627;
     font-weight: 600;
 }
 
 .guide-intro, .guide-outro {
-    color: #334155;
+    color: #4A2517;
     margin-bottom: 14px;
     padding: 12px 14px;
-    background: rgba(248, 250, 252, 0.9);
-    border-left: 3px solid #2563eb;
+    background: rgba(255, 252, 248, 0.85);
+    border-left: 3px solid #D97434;
     border-radius: 0 12px 12px 0;
-    font-size: 0.88rem;
+    font-size: 0.85rem;
 }
 
 .guide-outro {
     margin-top: 14px;
-    border-left-color: #0ea5e9;
+    border-left-color: #B34627;
 }
 
 /* Карточка остановки */
 .stop-card {
-    border: 1px solid rgba(226, 232, 240, 0.9);
+    border: 1px solid rgba(223, 157, 103, 0.55);
     border-radius: 16px;
     padding: 14px 16px;
     margin-bottom: 8px;
-    background: #ffffff;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    background: #FFFDFB;
+    box-shadow: 0 4px 12px rgba(92, 34, 15, 0.05);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .stop-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 8px 20px rgba(92, 34, 15, 0.1);
 }
 
 .stop-header {
@@ -356,10 +377,10 @@ button {
 }
 
 .stop-number {
-    background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
-    color: white;
+    background: linear-gradient(135deg, #D97434 0%, #B34627 100%);
+    color: #FFFDFB;
     font-weight: 700;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     width: 24px;
     height: 24px;
     border-radius: 50%;
@@ -367,25 +388,26 @@ button {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 2px 6px rgba(179, 70, 39, 0.3);
 }
 
 .stop-title {
     font-weight: 700;
-    color: #0f172a;
-    font-size: 0.96rem;
+    color: #3D1E12;
+    font-size: 0.94rem;
 }
 
 .stop-meta {
-    font-size: 0.78rem;
-    color: #64748b;
+    font-size: 0.76rem;
+    color: #8C5A45;
     margin-bottom: 8px;
+    font-weight: 500;
 }
 
 .stop-text {
-    color: #334155;
-    font-size: 0.88rem;
-    line-height: 1.5;
+    color: #4A2517;
+    font-size: 0.85rem;
+    line-height: 1.55;
 }
 
 /* Переход между точками */
@@ -395,43 +417,47 @@ button {
     gap: 8px;
     padding: 8px 12px;
     margin: 6px 0 8px 12px;
-    border-left: 2px dashed #7dd3fc;
-    color: #475569;
-    font-size: 0.82rem;
-    background: rgba(240, 249, 255, 0.55);
+    border-left: 2px dashed #D97434;
+    color: #6B3621;
+    font-size: 0.8rem;
+    background: rgba(239, 225, 209, 0.55);
     border-radius: 0 10px 10px 0;
 }
 
 /* Маркеры с цифрами на карте */
 .custom-num-marker {
-    background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
-    color: #ffffff;
-    border: 2.5px solid #ffffff;
+    background: linear-gradient(135deg, #D97434 0%, #B34627 100%);
+    color: #FFFDFB;
+    border: 2.5px solid #FFFDFB;
     border-radius: 50%;
+    font-family: 'Montserrat', sans-serif;
     font-weight: 700;
     font-size: 13px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.35);
+    box-shadow: 0 4px 10px rgba(92, 34, 15, 0.38);
 }
 
-/* Стили всплывающего окна на карте */
+/* Всплывающее окно на карте */
 .leaflet-popup-content-wrapper {
     border-radius: 16px !important;
-    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16) !important;
+    background: #FFFDFB !important;
+    box-shadow: 0 12px 28px rgba(92, 34, 15, 0.18) !important;
 }
 
 .popup-title {
+    font-family: 'Montserrat', sans-serif;
     font-weight: 700;
-    font-size: 0.98rem;
+    font-size: 0.96rem;
     margin-bottom: 4px;
-    color: #0f172a;
+    color: #3D1E12;
 }
 
 .popup-address {
-    font-size: 0.79rem;
-    color: #64748b;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.77rem;
+    color: #8C5A45;
     margin-bottom: 6px;
 }
 
@@ -443,59 +469,20 @@ button {
 }
 
 .tag-badge {
-    background: #eff6ff;
-    color: #1d4ed8;
-    font-size: 0.72rem;
+    background: #EFE1D1;
+    color: #B34627;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.7rem;
     font-weight: 600;
     padding: 2px 7px;
     border-radius: 6px;
 }
 
 .popup-facts {
-    font-size: 0.84rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.82rem;
     line-height: 1.45;
-    color: #334155;
-}
-
-/* =========================================
-   ЗИМНИЙ ЭФФЕКТ ПАДАЮЩИХ СНЕЖИНОК
-   ========================================= */
-.snow-container {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9999;
-    overflow: hidden;
-}
-
-.snowflake {
-    position: absolute;
-    top: -20px;
-    color: #ffffff;
-    text-shadow: 0 0 6px rgba(14, 165, 233, 0.65), 0 0 2px rgba(15, 23, 42, 0.3);
-    user-select: none;
-    pointer-events: none;
-    animation-name: snowfall, snowsway;
-    animation-timing-function: linear, ease-in-out;
-    animation-iteration-count: infinite, infinite;
-}
-
-@keyframes snowfall {
-    0% {
-        top: -20px;
-    }
-    100% {
-        top: 105vh;
-    }
-}
-
-@keyframes snowsway {
-    0%, 100% {
-        transform: translateX(0px) rotate(0deg);
-    }
-    50% {
-        transform: translateX(25px) rotate(180deg);
-    }
+    color: #4A2517;
 }
 
 /* Адаптивность для мобильных устройств */

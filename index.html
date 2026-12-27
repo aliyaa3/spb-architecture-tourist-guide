@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Архитектурный гид: Центральный район СПб</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="style.css">
 </head>
@@ -16,7 +19,6 @@
                     <h1>Гид по центру СПб</h1>
                     <p>Персональные пешие маршруты по архитектуре и городской среде</p>
                 </div>
-                <button id="snow-toggle" class="snow-btn" title="Включить или выключить снег">❄️</button>
             </header>
 
             <div class="controls">
@@ -31,6 +33,14 @@
                         <option value="gloomy">Петербургский мистический</option>
                     </select>
                 </div>
+                <details class="api-box">
+                    <summary>🔑 API-ключ ИИ (Hugging Face)</summary>
+                    <div class="api-input-row">
+                        <input type="password" id="hf-token" placeholder="Вставьте токен hf_..." />
+                        <button type="button" id="save-token-btn" class="secondary-btn">ОК</button>
+                    </div>
+                    <small id="token-status">Ключ хранится только в вашем браузере</small>
+                </details>
                 <!-- Быстрые примеры запросов -->
                 <div class="quick-prompts">
                     <span class="chip" data-text="Модерн и парадные на 1,5 часа в спокойном темпе">Модерн и парадные (1,5 ч)</span>
